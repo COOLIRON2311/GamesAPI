@@ -1,5 +1,6 @@
 ﻿using GamesApi.Data;
 using GamesApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +19,7 @@ public class RegionSalesController : ControllerBase
         this.logger = logger;
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "admin")]
     public async Task<IActionResult> Create(RegionSale regionSale)
     {
         if (await context.Regions.FindAsync(regionSale.RegionId) is null)
@@ -50,7 +51,7 @@ public class RegionSalesController : ControllerBase
     /// Achtung! Swagger shits its pants while processing this request
     /// if <c>limit</c> is not set to some low value like 100
     /// </summary>
-    [HttpGet]
+    [HttpGet, Authorize]
     public async Task<ActionResult<List<RegionSale>>> Read(long limit = 100)
     {
         var regionSales = await context.RegionSales.Take((int)limit).ToListAsync();
@@ -64,7 +65,7 @@ public class RegionSalesController : ControllerBase
         return regionSale is null ? NotFound() : regionSale;
     }
 
-    [HttpPut("{regionId}/{gamePlatformId}")]
+    [HttpPut("{regionId}/{gamePlatformId}"), Authorize(Roles = "admin")]
     public async Task<ActionResult<RegionSale>> Update(int regionId, int gamePlatformId, RegionSale regionSale)
     {
         var regionSaleToUpdate = await context.RegionSales.FindAsync(regionId, gamePlatformId);
@@ -85,7 +86,7 @@ public class RegionSalesController : ControllerBase
         }
     }
 
-    [HttpDelete("{regionId}/{gamePlatformId}")]
+    [HttpDelete("{regionId}/{gamePlatformId}"), Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(int regionId, int gamePlatformId)
     {
         var regionSale = await context.RegionSales.FindAsync(regionId, gamePlatformId);

@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using GamesApi.Data;
 using GamesApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +19,7 @@ public class PlatformController : ControllerBase
         this.logger = logger;
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<IActionResult> Create(Platform platform)
     {
@@ -41,7 +42,7 @@ public class PlatformController : ControllerBase
         }
     }
 
-    [HttpGet]
+    [HttpGet, Authorize]
     public async Task<ActionResult<List<Platform>>> Read()
     {
         var platforms = await context.Platforms.ToListAsync();
@@ -55,7 +56,7 @@ public class PlatformController : ControllerBase
         return platform is null ? NotFound() : platform;
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<ActionResult<Platform>> Update(int id, Platform platform)
     {
@@ -82,7 +83,7 @@ public class PlatformController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}"), Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var platform = await context.Platforms

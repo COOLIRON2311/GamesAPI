@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using GamesApi.Data;
 using GamesApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +20,7 @@ public class PublisherController : ControllerBase
         this.logger = logger;
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<IActionResult> Create(Publisher publisher)
     {
@@ -43,7 +44,7 @@ public class PublisherController : ControllerBase
     }
 
 
-    [HttpGet]
+    [HttpGet, Authorize]
     public async Task<ActionResult<List<Publisher>>> Read()
     {
         var publishers = await context.Publishers.ToListAsync();
@@ -57,7 +58,7 @@ public class PublisherController : ControllerBase
         return publisher is null ? NotFound() : publisher;
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<ActionResult<Publisher>> Update(int id, Publisher publisher)
     {
@@ -85,7 +86,7 @@ public class PublisherController : ControllerBase
 
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}"), Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var publisher = await context.Publishers

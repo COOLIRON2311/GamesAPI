@@ -1,5 +1,9 @@
+using System.Text;
 using GamesApi.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 // https://learn.microsoft.com/ru-ru/aspnet/core/tutorials/first-web-api
 
@@ -10,11 +14,58 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "GamesApi", Version = "v1" });
+    c.AddSecurityDefinition("userAuth", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "API User Auth"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "userAuth"
+                }
+            },
+            Array.Empty<string>()
+        },
+
+    });
+
+});
 builder.Services.AddDbContext<VideoGamesContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("VideoGamesContext")
+        builder.Configuration.GetConnectionString("VideoGames")
     )
+);
+builder.Services.AddDbContext<UsersContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("VideoGames")
+    )
+);
+builder.Services.AddAuthorization();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+    options.TokenValidationParameters = new()
+    {
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Auth:ISSUER"],
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Auth:AUDIENCE"],
+        ValidateLifetime = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Auth:KEY"]!)),
+        ValidateIssuerSigningKey = true
+    }
 );
 
 var app = builder.Build();
@@ -22,8 +73,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    var context = services.GetRequiredService<VideoGamesContext>();
-    context.Database.EnsureCreated();
+    var context1 = services.GetRequiredService<VideoGamesContext>();
+    context1.Database.EnsureCreated();
+    var context2 = services.GetRequiredService<UsersContext>();
+    context2.Database.EnsureCreated();
 }
 
 // Configure the HTTP request pipeline.
@@ -34,6 +87,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

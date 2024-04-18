@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using GamesApi.Data;
 using GamesApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +19,7 @@ public class GameController : ControllerBase
         this.logger = logger;
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<IActionResult> Create(Game game)
     {
@@ -42,7 +43,7 @@ public class GameController : ControllerBase
         }
     }
 
-    [HttpGet]
+    [HttpGet, Authorize]
     public async Task<ActionResult<List<Game>>> Read(long limit=100)
     {
         var games = await context.Games.Take((int)limit).ToListAsync();
@@ -56,7 +57,7 @@ public class GameController : ControllerBase
         return game is null ? NotFound() : game;
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<ActionResult<Game>> Update(int id, Game game)
     {
@@ -87,7 +88,7 @@ public class GameController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}"), Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var game = await context.Games.FindAsync(id);

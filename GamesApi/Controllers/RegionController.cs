@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using GamesApi.Data;
 using GamesApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +20,7 @@ public class RegionController : ControllerBase
         this.logger = logger;
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<IActionResult> Create(Region region)
     {
@@ -42,7 +43,7 @@ public class RegionController : ControllerBase
         }
     }
 
-    [HttpGet]
+    [HttpGet, Authorize]
     [ProducesResponseType<List<Region>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<Region>>> Read()
     {
@@ -57,7 +58,7 @@ public class RegionController : ControllerBase
         return region is null ? NotFound() : region;
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<ActionResult<Region>> Update(int id, Region region)
     {
@@ -84,7 +85,7 @@ public class RegionController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}"), Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var region = await context.Regions.FindAsync(id);

@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using GamesApi.Data;
 using GamesApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 namespace GamesApi.Controllers;
@@ -18,7 +19,7 @@ public class GamePublisherController : ControllerBase
         this.logger = logger;
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<IActionResult> Create(GamePublisher gamePublisher)
     {
@@ -50,7 +51,7 @@ public class GamePublisherController : ControllerBase
         }
     }
 
-    [HttpGet]
+    [HttpGet, Authorize]
     public async Task<ActionResult<List<GamePublisher>>> Read(long limit = 100)
     {
         var gamePublishers = await context.GamePublishers.Take((int)limit).ToListAsync();
@@ -64,7 +65,7 @@ public class GamePublisherController : ControllerBase
         return gamePublisher is null ? NotFound() : gamePublisher;
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = "admin")]
     public async Task<ActionResult<GamePublisher>> Update(int id, GamePublisher gamePublisher)
     {
         var gamePublisherToUpdate = await context.GamePublishers.FindAsync(id);
@@ -98,7 +99,7 @@ public class GamePublisherController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}"), Authorize(Roles = "admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var gamePublisher = await context.GamePublishers.FindAsync(id);

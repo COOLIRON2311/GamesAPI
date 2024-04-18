@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using GamesApi.Data;
 using GamesApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +20,7 @@ public class GenreController : ControllerBase
         this.logger = logger;
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     // [ProducesResponseType(StatusCodes.Status201Created)]
     // [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -45,7 +46,7 @@ public class GenreController : ControllerBase
         }
     }
 
-    [HttpGet]
+    [HttpGet, Authorize]
     // [ProducesResponseType<List<Genre>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<Genre>>> Read()
     {
@@ -63,7 +64,7 @@ public class GenreController : ControllerBase
         return genre is null ? NotFound() : genre;
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}"), Authorize(Roles = "admin")]
     [Consumes(MediaTypeNames.Application.Json)]
     // [ProducesResponseType<Genre>(StatusCodes.Status200OK)]
     // [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -93,7 +94,7 @@ public class GenreController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}"), Authorize(Roles = "admin")]
     // [ProducesResponseType(StatusCodes.Status200OK)]
     // [ProducesResponseType(StatusCodes.Status404NotFound)]
     // [ProducesResponseType(StatusCodes.Status405MethodNotAllowed)]
