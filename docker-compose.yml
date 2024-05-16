@@ -1,0 +1,20 @@
+services:
+  db:
+    build: ./database
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    ports:
+      - 5432:5432
+
+  app:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - 5157:5157
+      - 8080:8080
+
+volumes:
+  db_data:
