@@ -3,11 +3,11 @@ WORKDIR /source
 
 COPY *.sln .
 COPY GamesApi/*.csproj ./GamesApi/
-RUN dotnet restore --verbosity d
+RUN dotnet restore --verbosity n
 
 COPY GamesApi/. ./GamesApi/
 WORKDIR /source/GamesApi
-RUN dotnet publish -c release -o /app
+RUN dotnet publish -c release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app

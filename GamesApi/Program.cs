@@ -1,9 +1,12 @@
 using System.Text;
 using GamesApi.Data;
+using EntityGraphQL.AspNet;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using EntityGraphQL.Schema.Models;
+using GamesApi.Controllers.GraphQL;
 
 // https://learn.microsoft.com/ru-ru/aspnet/core/tutorials/first-web-api
 
@@ -49,6 +52,17 @@ builder.Services.AddDbContext<VideoGamesContext>(options =>
         builder.Configuration.GetConnectionString("VideoGames")
     )
 );
+builder.Services.AddGraphQLSchema<VideoGamesContext>(options =>
+{
+    options.ConfigureSchema = schema =>
+    {
+        schema.AddMutationsFrom<GameMutations>();
+        schema.AddMutationsFrom<GenreMutations>();
+        schema.AddMutationsFrom<PlatformMutations>();
+        schema.AddMutationsFrom<PublisherMutations>();
+        schema.AddMutationsFrom<RegionMutations>();
+    };
+});
 builder.Services.AddDbContext<UsersContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("VideoGames")
@@ -88,10 +102,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.MapControllers();
+
+app.UseRouting();
+
 app.UseAuthentication();
 
 app.UseAuthorization();
 
-app.MapControllers();
+app.MapGraphQL<VideoGamesContext>();
 
 app.Run();
